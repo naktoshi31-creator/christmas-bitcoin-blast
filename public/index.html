@@ -1,0 +1,800 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Christmas Bitcoin Blast</title>
+<meta name="description" content="Santa shoots a bazooka at flying bitcoins. Burn CBB tokens with Phantom to play. World leaderboard.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #080c1a; --panel: #111a2e; --panel-2: #0c1426; --line: #243354; --fg: #e8eefc; --mute: #8f9dbb;
+  --cyan: #3be8ff; --red: #ff4466; --gold: #ffc94a; --btc: #f7931a; --green: #3dff9a;
+  --f-display: 'Space Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --f-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--f-display); font-size: 15px; line-height: 1.45;
+  padding-block: 20px 32px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+[hidden] { display: none !important; }
+.wrap { max-width: 440px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.top { display: flex; flex-direction: column; gap: 8px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { font-family: var(--f-mono); font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; padding: 4px 9px; border-radius: 999px; border: 1px solid var(--line); color: var(--mute); }
+.chip.price { color: var(--gold); border-color: rgba(255, 201, 74, .45); }
+.chip.net { color: var(--cyan); border-color: rgba(59, 232, 255, .45); }
+.brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.logo { flex: none; width: 64px; height: 64px; }
+h1 { margin: 0; font-size: 2.1rem; line-height: 1.05; letter-spacing: -.02em; text-wrap: balance; }
+h1 .trap { color: var(--red); text-shadow: 0 0 18px rgba(255, 68, 102, .65); }
+.sub { margin: 0; color: var(--mute); max-width: 36ch; text-wrap: pretty; }
+.world1 { display: flex; align-items: center; gap: 10px; min-width: 0; background: linear-gradient(90deg, rgba(255, 201, 74, .14), rgba(255, 201, 74, .03)); border: 1px solid rgba(255, 201, 74, .5); border-radius: 12px; padding: 9px 12px; box-shadow: 0 0 22px rgba(255, 201, 74, .12); }
+.world1 .rk { font-family: var(--f-mono); font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--gold); white-space: nowrap; }
+.world1 .who { flex: 1; min-width: 0; font-family: var(--f-mono); font-size: 13px; font-weight: 700; overflow-wrap: anywhere; }
+.world1 .pts { font-family: var(--f-mono); font-size: 12px; color: var(--mute); text-align: right; font-variant-numeric: tabular-nums; }
+.hud { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.stat { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; min-width: 0; }
+.stat span { display: block; font-family: var(--f-mono); font-size: 9px; letter-spacing: .1em; text-transform: uppercase; color: var(--mute); }
+.stat b { display: block; font-family: var(--f-mono); font-size: 1.15rem; font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; }
+.ammo { display: flex; align-items: center; gap: 8px; font-family: var(--f-mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--mute); }
+.pips { display: flex; gap: 6px; }
+.pip { width: 14px; height: 22px; border-radius: 4px 4px 2px 2px; background: var(--btc); box-shadow: 0 0 10px rgba(247, 147, 26, .6); transition: opacity .15s, box-shadow .15s; }
+.pip.used { opacity: .2; box-shadow: none; }
+.linkbtn { margin-left: auto; font-family: var(--f-mono); font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--cyan); background: transparent; border: 1px solid rgba(59, 232, 255, .45); border-radius: 999px; padding: 7px 12px; min-height: 36px; cursor: pointer; }
+.linkbtn:hover { background: rgba(59, 232, 255, .1); }
+.linkbtn:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+.stage { position: relative; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; box-shadow: 0 0 0 1px rgba(59, 232, 255, .08), 0 0 36px rgba(59, 232, 255, .12); background: #0a0f22; }
+canvas { display: block; width: 100%; height: auto; aspect-ratio: 9 / 14; touch-action: none; user-select: none; -webkit-user-select: none; cursor: crosshair; }
+.overlay { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 20px; text-align: center; background: rgba(8, 12, 26, .84); }
+.overlay h2 { margin: 0; font-size: 1.6rem; letter-spacing: -.01em; text-wrap: balance; }
+.overlay p { margin: 0; color: var(--mute); max-width: 32ch; text-wrap: pretty; }
+.overlay .big { font-family: var(--f-mono); font-size: 2.4rem; font-weight: 700; color: var(--gold); font-variant-numeric: tabular-nums; }
+.overlay .ovnote { font-size: 12px; color: var(--green); min-height: 1.3em; }
+.tagrow { display: flex; align-items: center; gap: 8px; width: 100%; max-width: 300px; }
+.tagrow label { font-family: var(--f-mono); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--mute); white-space: nowrap; }
+.tagrow input { flex: 1; min-width: 0; font-family: var(--f-mono); font-size: 16px; font-weight: 700; color: var(--fg); background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px; padding: 9px 10px; min-height: 44px; }
+.tagrow input:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+.tagrow .num { font-family: var(--f-mono); font-size: 14px; font-weight: 700; color: var(--gold); }
+.btn { font-family: var(--f-display); font-size: 1rem; font-weight: 700; cursor: pointer; background: var(--cyan); color: #04121a; border: 0; border-radius: 12px; padding: 13px 20px; min-height: 48px; box-shadow: 0 0 22px rgba(59, 232, 255, .4); }
+.btn:hover { filter: brightness(1.08); }
+.btn:disabled { opacity: .55; cursor: default; filter: none; }
+.btn.ghost { background: transparent; color: var(--fg); border: 1px solid var(--line); box-shadow: none; }
+.btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.card h3 { margin: 0; font-size: 1rem; }
+.rows { margin: 0; display: grid; gap: 6px; }
+.row { display: flex; justify-content: space-between; gap: 12px; font-family: var(--f-mono); font-size: 13px; }
+.row dt { color: var(--mute); }
+.row dd { margin: 0; font-variant-numeric: tabular-nums; text-align: right; overflow-wrap: anywhere; }
+.status { margin: 0; min-height: 1.4em; font-size: 13px; color: var(--green); overflow-wrap: anywhere; }
+.status.err { color: var(--red); }
+.note { margin: 0; font-size: 12px; color: var(--mute); text-wrap: pretty; }
+.modal { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; background: rgba(4, 7, 16, .82); padding: 16px; }
+.panel { width: 100%; max-width: 420px; max-height: 100%; overflow-y: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 0 40px rgba(59, 232, 255, .15); min-width: 0; }
+.mhead { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.mhead h3 { margin: 0; font-size: 1.15rem; }
+.lb { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.lb li { display: grid; grid-template-columns: 2.4rem minmax(0, 1fr) auto; gap: 8px; align-items: center; background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; font-family: var(--f-mono); font-size: 13px; }
+.lb li.first { border-color: rgba(255, 201, 74, .6); }
+.lb li.me { box-shadow: inset 0 0 0 1px var(--cyan); }
+.lb .rk { color: var(--gold); font-weight: 700; }
+.lb .tg { overflow-wrap: anywhere; font-weight: 700; }
+.lb .sc { text-align: right; font-variant-numeric: tabular-nums; }
+.lb .sc small { display: block; color: var(--mute); font-size: 10px; }
+.tabs { display: flex; gap: 6px; }
+.tab { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font: inherit; font-weight: 600; font-size: 13px; padding: 10px 6px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); color: var(--mute); cursor: pointer; }
+.tab.on { color: var(--cyan); border-color: rgba(59, 232, 255, .55); }
+.tab:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+.wp h4 { margin: 8px 0 0; font-size: .95rem; color: var(--cyan); }
+.wp p, .wp li { font-size: 13.5px; line-height: 1.55; margin: 0; }
+.wp ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
+@media (prefers-reduced-motion: reduce) { .pip { transition: none; } }
+</style>
+</head><body>
+<main class="wrap">
+  <header class="top">
+    <div class="chips">
+      <span class="chip price" id="chipPrice">1 game</span>
+      <span class="chip net" id="chipNet" hidden>Devnet test</span>
+    </div>
+    <div class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" class="logo" width="64" height="64" aria-hidden="true">
+  <circle cx="60" cy="60" r="57" fill="#080c1a" stroke="#3be8ff" stroke-width="3"/>
+  <path d="M26 62 C26 30 48 16 74 20 C90 23 98 36 96 50 L92 62 Z" fill="#ff4466"/>
+  <circle cx="92" cy="22" r="10" fill="#ffffff"/>
+  <path d="M22 60 Q60 48 98 60 L98 72 Q60 62 22 72 Z" fill="#ffffff"/>
+  <path d="M30 70 Q60 62 90 70 Q94 96 60 108 Q26 96 30 70 Z" fill="#ffffff"/>
+  <path d="M38 72 Q60 66 82 72 Q80 80 60 80 Q40 80 38 72 Z" fill="#f2c6a0"/>
+  <rect x="34" y="66" width="52" height="11" rx="5.5" fill="#080c1a" stroke="#3be8ff" stroke-width="2"/>
+  <circle cx="48" cy="71.5" r="2.6" fill="#ff4466"/><circle cx="72" cy="71.5" r="2.6" fill="#ff4466"/>
+  <circle cx="60" cy="82" r="5" fill="#f7931a"/>
+  <text x="60" y="85.4" font-family="Arial, sans-serif" font-size="8" font-weight="700" fill="#ffffff" text-anchor="middle">₿</text>
+  <path d="M46 94 Q60 101 74 94" fill="none" stroke="#e8edf7" stroke-width="2" stroke-linecap="round"/>
+  <clipPath id="lgc"><circle cx="60" cy="60" r="57"/></clipPath>
+  <g clip-path="url(#lgc)">
+    <g transform="translate(0 9) rotate(-32 60 98)">
+      <rect x="12" y="91" width="96" height="14" rx="5" fill="#56683f" stroke="#080c1a" stroke-width="2"/>
+      <rect x="98" y="87" width="14" height="22" rx="4" fill="#3d4b2c" stroke="#080c1a" stroke-width="2"/>
+      <rect x="30" y="91" width="5" height="14" fill="#ffc94a"/><rect x="72" y="91" width="5" height="14" fill="#ffc94a"/>
+      <rect x="46" y="104" width="8" height="10" rx="2" fill="#3d4b2c" stroke="#080c1a" stroke-width="2"/>
+      <rect x="10" y="94" width="6" height="8" fill="#ff4466"/>
+    </g>
+  </g>
+</svg>
+    <h1>Christmas <span class="trap">Bitcoin Blast</span></h1></div>
+    <p class="sub">Bitcoins fly across the sky. Hit them before they fall. Miss five and the game is over.</p>
+  </header>
+
+  <div class="tabs" role="tablist" aria-label="Sections">
+    <button class="tab on" id="tabBtnGame" role="tab" aria-selected="true" aria-controls="tabGame" type="button">Game</button>
+    <button class="tab" id="tabBtnBurn" role="tab" aria-selected="false" aria-controls="tabBurn" type="button">Pay and burn</button>
+    <button class="tab" id="tabBtnWp" role="tab" aria-selected="false" aria-controls="tabWp" type="button">White paper</button>
+  </div>
+
+  <div id="tabGame" role="tabpanel" class="panel">
+  <section class="world1" aria-label="World number 1">
+    <span class="rk">#1 world</span>
+    <span class="who" id="w1who">Loading leaderboard…</span>
+    <span class="pts" id="w1pts"></span>
+  </section>
+
+  <section class="hud" aria-label="Counters">
+    <div class="stat"><span>Level</span><b id="level">1</b></div>
+    <div class="stat"><span>Score</span><b id="score">0</b></div>
+    <div class="stat"><span>Best</span><b id="best">0</b></div>
+    <div class="stat"><span>Games</span><b id="credits">0</b></div>
+  </section>
+
+  <div class="ammo">
+    <span>Lives</span>
+    <div class="pips" id="lives" aria-label="Lives left"></div>
+    <button class="linkbtn" id="lbOpen" type="button">Leaderboard</button>
+  </div>
+
+  <div class="stage">
+    <canvas id="game" role="img" aria-label="Clay-pigeon scene: Santa shoots at flying bitcoins. Touch the screen to shoot."></canvas>
+    <div class="overlay" id="overlay">
+      <h2 id="ovTitle">Ready to shoot?</h2>
+      <p id="ovText">Hit every bitcoin before it falls. Miss five and it's over. A new level every 5 bitcoins, with no limit.</p>
+      <div class="tagrow">
+        <label for="pseudo">Gamer tag</label>
+        <input id="pseudo" type="text" maxlength="14" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Player">
+        <span class="num" id="tagnum">#0000</span>
+      </div>
+      <div class="ovnote" id="ovNote" aria-live="polite"></div>
+      <button class="btn" id="ovBtn" type="button">Play</button>
+    </div>
+  </div>
+  </div>
+
+  <div id="tabWp" role="tabpanel" class="panel" hidden>
+  <article class="card wp">
+    <h3>CBB token white paper (Christmas Bitcoin Blast), by Naktoshi</h3>
+    <p class="note"><strong>Draft document, not validated.</strong> This text has been reviewed neither by the AMF nor by a lawyer. Passages in square brackets must be completed before any sale. It is not investment advice.</p>
+
+    <h4>1. Warning</h4>
+    <p>The CBB token is used only to buy games of "Christmas Bitcoin Blast". It is not an investment. Its value can fall to zero and you can lose everything you put in. No gain, no price rise and no resale is promised. Only buy what you can afford to lose.</p>
+    <p><strong>Crypto-currencies can be addictive.</strong> Fast-moving prices, the urge to win back a loss and the hope of a quick gain push people to spend more than planned, as with gambling. Do not reinvest to make up for a loss, do not go into debt and never use money meant for rent, bills or food. If you struggle to stop, talk to someone close to you or to a gambling-help service in your country.</p>
+    <p><strong>Do not invest without knowing what you are doing.</strong> Before any purchase, understand what a token, a wallet, an address and an irreversible transaction are. If you cannot explain what you are buying and why, do not buy. Informing yourself, learning and asking a licensed professional costs less than a loss. This game is played for fun: do not use it as a way to make money.</p>
+    <p>This document gives no investment advice: it describes the token and its risks, without recommending that you buy, keep or sell it.</p>
+
+    <h4>2. Who issues the token</h4>
+    <p>Author and creator of the site: Naktoshi. Legal issuer: [first and last name or company name, SIRET number, address, contact e-mail]. The issuer is one person, with no team or management company. They are also the creator of the site and of the game "Christmas Bitcoin Blast": they designed it and put it online.</p>
+
+    <h4>3. The project</h4>
+    <p>"Christmas Bitcoin Blast" is a skill game in the browser. Santa shoots a bazooka at small bitcoins. The player has five chances to miss a bitcoin and the game continues with no level limit. The game pays out no winnings in money or in tokens.</p>
+
+    <h4>An idea from Bitcoin</h4>
+    <p>In 2008, Satoshi Nakamoto published the Bitcoin white paper, launched the network in 2009, then gradually left the community to carry it. Christmas Bitcoin Blast is inspired by this, on a very small scale. After launch, the mint and freeze authorities of the CBB token are abandoned: the token is in the hands of those who hold and use it, no longer in those of its creator. The author signs as Naktoshi, as Satoshi Nakamoto did before. They remain responsible for the project and keep control of the site and the game server to fix a bug. But they can neither create CBB, nor freeze any, nor change the token itself. The token is in the hands of the people.</p>
+
+        <h4>Open code</h4>
+    <p>The source code of the game and of its server is published openly, under the MIT licence: [code address]. Anyone can read it, copy it, fix it and host their own version, with no permission needed. Secret keys and passwords are never published. This also means that anyone can run a copy of the game with another token or a fake token: only the token address given in part 4 is the real one.</p>
+
+    <h4>4. The token</h4>
+    <ul>
+      <li>Name: Christmas Bitcoin Blast. Symbol: CBB.</li>
+      <li>Blockchain: Solana. Token address: [to be filled in after creation].</li>
+      <li>Total supply: 1,000,000,000 CBB, with 6 decimals. The mint and freeze authorities will be abandoned after launch: no one, the issuer included, will be able to create CBB or block an account.</li>
+      <li>Allocation: 4% of the supply, i.e. 40,000,000 CBB, is kept by the issuer at launch. The remaining 96% (960,000,000 CBB) is put into circulation via pump.fun. The issuer does not say what they will do with their share.</li>
+    </ul>
+
+    <h4>5. What the token is for</h4>
+    <p>One game costs the equivalent of 0.05 EUR in CBB. The amount of CBB is calculated at the current price and shown before payment. You pay by burning: with the Solana burn function, your wallet destroys the CBB you choose, for good. The burned tokens leave the supply and the issuer receives nothing. You may burn more than one game's worth: the more you burn, the more games you get, with no limit. The number of burned tokens and the remaining supply are shown in the "Pay and burn" tab and on the blockchain.</p>
+
+    <h4>6. What the token does not give</h4>
+    <ul>
+      <li>No right to the game, its revenue or its code.</li>
+      <li>No vote, no dividend, no share in the business.</li>
+      <li>No promise of refund or buy-back of tokens.</li>
+      <li>No guarantee that a market exists where you can resell it.</li>
+      <li>No guarantee that the site and the game will work forever.</li>
+    </ul>
+
+    <h4>7. Risks</h4>
+    <ul>
+      <li>Total loss: the price can fall to zero.</li>
+      <li>Low liquidity: it may be impossible to resell, or only at a very low price.</li>
+      <li>Volatile price: the number of CBB needed for one game changes with the price.</li>
+      <li>Technical risk: game bug, wallet error, transaction sent to the wrong address. A blockchain transaction cannot be undone.</li>
+      <li>Scams: fake tokens, fake sites and fake messages can copy the CBB name. Always check the token address given here.</li>
+      <li>Legal risk: crypto-asset regulation is changing and may force the project to be changed or stopped.</li>
+      <li>The site is not eternal: it works only as long as it is hosted and running on Vercel and its database. The day it no longer runs (hosting stopped or changed, an outage left unrepaired), the game, the leaderboard and the purchase of games stop, with no notice and no refund. The CBB token keeps existing on the blockchain, but it can no longer be used to play.</li>
+    </ul>
+
+    <h4>8. Personal data</h4>
+    <p>The game stores your nickname, a player number and your best score for the leaderboard. Controller: [issuer]. Contact to view or delete your data: [e-mail].</p>
+
+    <h4>9. Regulatory status</h4>
+    <p>The issuer has asked, or will ask, the AMF whether the European MiCA regulation applies to this token and which formalities are required: [status of the procedure, date]. Until that answer is obtained, the token must not be offered to the public.</p>
+
+    <h4>10. Governing law</h4>
+    <p>French law. Document version: [date].</p>
+  </article>
+  </div>
+
+  <div id="tabBurn" role="tabpanel" class="panel" hidden>
+  <section class="card" aria-labelledby="payTitle">
+    <h3 id="payTitle">Pay with tokens, burned</h3>
+    <dl class="rows">
+      <div class="row"><dt>Wallet</dt><dd id="rowWallet">not connected</dd></div>
+      <div class="row"><dt>1 game</dt><dd id="rowShots">up to 5 misses</dd></div>
+      <div class="row"><dt>Price</dt><dd id="rowEur">-</dd></div>
+      <div class="row"><dt>Equivalent</dt><dd id="rowTok">-</dd></div>
+      <div class="row"><dt>Total supply</dt><dd id="rowSupply">-</dd></div>
+      <div class="row"><dt>Burned</dt><dd id="rowBurn">-</dd></div>
+      <div class="row"><dt>Share burned</dt><dd id="rowPct">-</dd></div>
+      <div class="row"><dt>Circulating</dt><dd id="rowCirc">-</dd></div>
+    </dl>
+    <button class="btn ghost" id="connectBtn" type="button">Connect Phantom</button>
+    <div class="tagrow" style="max-width:none"><label for="burnAmt">Amount in CBB</label><input id="burnAmt" type="number" inputmode="decimal" min="0" step="0.000001" value=""></div>
+    <p class="note" id="burnHint">Loading price…</p>
+    <button class="btn" id="buyBtn" type="button">Burn and play</button>
+    <p class="status" id="payStatus" aria-live="polite"></p>
+    <p class="note" id="netNote" hidden>Test mode: this runs on Solana devnet with a test token that has no value. In Phantom, turn on Testnet Mode (Settings, Developer Settings).</p>
+    <p class="note">Burning destroys your CBB for good, with the Solana burn function. The server checks the burn on the blockchain before it gives you games. Skill game, no money winnings.</p>
+  </section>
+  </div>
+</main>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle" hidden>
+  <div class="panel">
+    <div class="mhead">
+      <h3 id="mTitle">Top 10 worldwide</h3>
+      <button class="linkbtn" id="mClose" type="button" style="margin-left:0">Close</button>
+    </div>
+    <ol class="lb" id="mList"></ol>
+    <p class="note" id="mNote"></p>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@solana/web3.js@1.98.0/lib/index.iife.min.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  /* ---------- Settings (price and network come from the server) ---------- */
+  var CONFIG = { lives: 5, hitsPerLevel: 5, ticker: 'CBB', supply: 1000000000 };
+  var net = { mint: null, decimals: 6, rpc: null, cluster: 'mainnet-beta', ready: false };
+  var price = { tokens: null, raw: null, quote: null, eur: 0.05, eurPerToken: null };
+
+  /* Difficulty curve: ts = speed, rsc = bitcoin size, maxSim = bitcoins at once, assist = shot tolerance (px). */
+  function dl(L) { return 5 + (L - 1) * 135.84 / 149; }
+  function ts(L) { L = dl(L); return Math.min(3, 1 + 0.0175 * (L - 1)); }
+  function rsc(L) { L = dl(L); return Math.max(0.7, 1 - 0.004 * (L - 1)); }
+  function maxSim(L) { L = dl(L); return Math.min(4, 1 + Math.floor(L / 20)); }
+  function assist(L) { L = dl(L); return L <= 80 ? 60 - (36 / 79) * (L - 1) : Math.max(8, 24 - 0.2 * (L - 80)); }
+
+  var W = 360, H = 560, G = 280;
+  var cv = document.getElementById('game');
+  var ctx = cv.getContext('2d');
+  var bg = document.createElement('canvas');
+  var bctx = bg.getContext('2d');
+
+  var $ = function (id) { return document.getElementById(id); };
+  var elScore = $('score'), elBest = $('best'), elCredits = $('credits'), elLevel = $('level'), elLives = $('lives');
+  var overlay = $('overlay'), ovTitle = $('ovTitle'), ovText = $('ovText'), ovBtn = $('ovBtn'), ovNote = $('ovNote');
+  var buyBtn = $('buyBtn'), payStatus = $('payStatus'), connectBtn = $('connectBtn');
+  var pseudoIn = $('pseudo'), tagNumEl = $('tagnum');
+  var w1who = $('w1who'), w1pts = $('w1pts');
+  var modal = $('modal'), mList = $('mList'), mNote = $('mNote'), lbOpen = $('lbOpen'), mClose = $('mClose');
+
+  function fmt(n, d) { return n.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }); }
+  function rnd(a, b) { return a + Math.random() * (b - a); }
+  function seeded(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  var reduceMotion = false;
+  try { reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+  function api(path, body) {
+    var opt = body ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : {};
+    return fetch(path, opt).then(function (r) { return r.json().catch(function () { return { ok: false, error: 'bad response' }; }).then(function (j) { j.status = r.status; return j; }); });
+  }
+  function lsGet(k, d) { try { var v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+
+  /* ---------- State ---------- */
+  var state = 'idle';
+  var score = 0, best = 0, lives = CONFIG.lives, level = 1, hits = 0, streak = 0;
+  var spawnT = 0, shotCd = 0, paying = false, flash = 0, redFlash = 0, bannerT = 0, bannerTxt = '', pointerSeen = false;
+  var targets = [], parts = [], floats = [], snow = [], tracer = null;
+  var aim = { x: W / 2, y: H * 0.3 };
+  var SX = W / 2, SY = H - 60;
+  var SHOULDER = { x: SX + 4, y: SY - 44 };
+  var currentToken = null;
+
+  /* Paid games are kept as vouchers: one per burn, {token, games}. */
+  var vouchers = [];
+  try { vouchers = JSON.parse(lsGet('cbb-vouchers', '[]')) || []; } catch (e) { vouchers = []; }
+  function saveVouchers() { lsSet('cbb-vouchers', JSON.stringify(vouchers)); }
+  function credits() { return vouchers.reduce(function (s, v) { return s + (v.games > 0 ? v.games : 0); }, 0); }
+
+  best = parseInt(lsGet('cbb-best', '0'), 10) || 0;
+  var pseudo = lsGet('cbb-pseudo', ''), tagNum = lsGet('cbb-num', '');
+  if (!/^\d{4}$/.test(tagNum)) { tagNum = String(1000 + Math.floor(Math.random() * 9000)); lsSet('cbb-num', tagNum); }
+  function cleanPseudo(s) { return String(s).replace(/[^\p{L}\p{N}_-]/gu, '').slice(0, 14); }
+  function currentTag() { return (cleanPseudo(pseudo) || 'Player') + '#' + tagNum; }
+  pseudoIn.value = cleanPseudo(pseudo);
+  tagNumEl.textContent = '#' + tagNum;
+  pseudoIn.addEventListener('input', function () {
+    var c = cleanPseudo(pseudoIn.value);
+    if (c !== pseudoIn.value) pseudoIn.value = c;
+    pseudo = c; lsSet('cbb-pseudo', c);
+  });
+
+  var dpr = 1;
+  function fit() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    bg.width = cv.width; bg.height = cv.height;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    bctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    drawBackground();
+  }
+
+  function drawBackground() {
+    var c = bctx, r = seeded(2026), i;
+    var sky = c.createLinearGradient(0, 0, 0, H);
+    sky.addColorStop(0, '#070b1c'); sky.addColorStop(0.55, '#1a1040'); sky.addColorStop(1, '#3b1252');
+    c.fillStyle = sky; c.fillRect(0, 0, W, H);
+    c.strokeStyle = 'rgba(59,232,255,0.05)'; c.lineWidth = 1;
+    for (i = 0; i <= W; i += 40) { c.beginPath(); c.moveTo(i, 0); c.lineTo(i, H); c.stroke(); }
+    for (i = 0; i <= H; i += 40) { c.beginPath(); c.moveTo(0, i); c.lineTo(W, i); c.stroke(); }
+    for (i = 0; i < 70; i++) {
+      c.fillStyle = 'rgba(255,255,255,' + (0.35 + r() * 0.6).toFixed(2) + ')';
+      c.beginPath(); c.arc(r() * W, r() * H * 0.6, 0.5 + r() * 0.8, 0, 6.283); c.fill();
+    }
+    var cy = H * 0.5;
+    for (i = 0; i < 19; i++) {
+      var x = 12 + i * 19, up = r() > 0.46, body = 10 + r() * 34, wick = 6 + r() * 14;
+      cy += (up ? -1 : 1) * (4 + r() * 12);
+      cy = Math.max(190, Math.min(380, cy));
+      c.fillStyle = up ? 'rgba(61,255,154,0.16)' : 'rgba(255,68,102,0.16)';
+      c.fillRect(x - 1, cy - body / 2 - wick, 2, body + wick * 2);
+      c.fillRect(x - 5, cy - body / 2, 10, body);
+    }
+    c.save(); c.shadowColor = 'rgba(210,220,255,0.9)'; c.shadowBlur = 24;
+    c.fillStyle = '#f1efff'; c.beginPath(); c.arc(W * 0.8, 70, 20, 0, 6.283); c.fill(); c.restore();
+    c.fillStyle = '#141d3b'; c.beginPath(); c.moveTo(0, H - 130);
+    c.quadraticCurveTo(W * 0.3, H - 175, W * 0.6, H - 120);
+    c.quadraticCurveTo(W * 0.85, H - 90, W, H - 125); c.lineTo(W, H); c.lineTo(0, H); c.fill();
+    var trees = [[26, 0.95], [66, 0.7], [306, 0.75], [338, 1]];
+    for (i = 0; i < trees.length; i++) drawTree(c, trees[i][0], H - 78, trees[i][1], r);
+    c.fillStyle = '#b4c4ea'; c.beginPath(); c.moveTo(0, H - 64);
+    c.quadraticCurveTo(W * 0.25, H - 80, W * 0.5, H - 68);
+    c.quadraticCurveTo(W * 0.75, H - 56, W, H - 72); c.lineTo(W, H); c.lineTo(0, H); c.fill();
+  }
+  function drawTree(c, x, y, s, r) {
+    var cols = ['#ff4466', '#ffc94a', '#3be8ff'], k, j;
+    c.fillStyle = '#0d3a2c';
+    for (k = 0; k < 3; k++) {
+      var w = (30 - k * 7) * s, top = y - (k + 1) * 26 * s, base = y - k * 24 * s;
+      c.beginPath(); c.moveTo(x, top - 10 * s); c.lineTo(x - w, base); c.lineTo(x + w, base); c.closePath(); c.fill();
+    }
+    for (j = 0; j < 9; j++) {
+      c.fillStyle = cols[j % 3];
+      c.beginPath(); c.arc(x + (r() - 0.5) * 38 * s, y - 8 * s - r() * 70 * s, 1.8, 0, 6.283); c.fill();
+    }
+  }
+  function initSnow() {
+    var n = reduceMotion ? 14 : 55, i; snow = [];
+    for (i = 0; i < n; i++) snow.push({ x: rnd(0, W), y: rnd(0, H), r: rnd(0.8, 2.1), s: rnd(12, 34), d: rnd(0, 6.28) });
+  }
+
+  /* ---------- Interface ---------- */
+  function renderLives() {
+    var html = '', i;
+    for (i = 0; i < CONFIG.lives; i++) html += '<span class="pip' + (i >= lives ? ' used' : '') + '"></span>';
+    elLives.innerHTML = html;
+  }
+  function updateHUD() { elScore.textContent = score; elBest.textContent = best; elCredits.textContent = credits(); elLevel.textContent = level; }
+  function updateBtn() {
+    ovBtn.disabled = paying; buyBtn.disabled = paying;
+    var t = price.tokens;
+    ovBtn.textContent = paying ? 'Processing…' : (credits() > 0 ? 'Play (1 game)' : (t ? 'Burn ' + fmt(t, 6) + ' ' + CONFIG.ticker + ' and play' : 'Burn and play'));
+  }
+  function showOverlay(title, text, big, note) {
+    ovTitle.textContent = title; ovText.textContent = text; ovNote.textContent = note || '';
+    var old = overlay.querySelector('.big'); if (old) old.remove();
+    if (big !== undefined) { var b = document.createElement('div'); b.className = 'big'; b.textContent = big; overlay.insertBefore(b, ovText); }
+    overlay.hidden = false; updateBtn();
+  }
+  function setStatus(msg, err) { payStatus.textContent = msg || ''; payStatus.className = 'status' + (err ? ' err' : ''); }
+
+  function showTab(name) {
+    if (name !== 'Game' && state === 'playing') return;
+    ['Game', 'Burn', 'Wp'].forEach(function (n) {
+      var on = n === name;
+      $('tab' + n).hidden = !on;
+      $('tabBtn' + n).classList.toggle('on', on);
+      $('tabBtn' + n).setAttribute('aria-selected', String(on));
+    });
+  }
+  $('tabBtnGame').addEventListener('click', function () { showTab('Game'); });
+  $('tabBtnBurn').addEventListener('click', function () { showTab('Burn'); });
+  $('tabBtnWp').addEventListener('click', function () { showTab('Wp'); });
+
+  /* ---------- Server: settings, price, burned counter ---------- */
+  var burnedTokens = null;
+  function showBurned() {
+    var sup = CONFIG.supply;
+    $('rowSupply').textContent = Math.round(sup).toLocaleString('en-US') + ' ' + CONFIG.ticker;
+    if (burnedTokens === null) { $('rowBurn').textContent = '-'; $('rowPct').textContent = '-'; $('rowCirc').textContent = '-'; return; }
+    $('rowBurn').textContent = fmt(burnedTokens, 6) + ' ' + CONFIG.ticker;
+    $('rowPct').textContent = (burnedTokens / sup * 100).toLocaleString('en-US', { maximumFractionDigits: 6 }) + ' %';
+    $('rowCirc').textContent = Math.round(sup - burnedTokens).toLocaleString('en-US') + ' ' + CONFIG.ticker;
+  }
+  function showPrice() {
+    if (!price.tokens) {
+      $('chipPrice').textContent = '1 game';
+      $('rowEur').textContent = fmt(price.eur, 2) + ' €';
+      $('rowTok').textContent = 'price unavailable';
+      $('burnHint').textContent = 'The CBB price is not available right now. Try again in a moment.';
+    } else {
+      $('chipPrice').textContent = fmt(price.tokens, 6) + ' ' + CONFIG.ticker + ' · 1 game';
+      $('rowEur').textContent = fmt(price.eur, 2) + ' €';
+      $('rowTok').textContent = '≈ ' + fmt(price.tokens, 6) + ' ' + CONFIG.ticker;
+      $('burnHint').textContent = fmt(price.tokens, 6) + ' ' + CONFIG.ticker + ' = 1 game (worth ' + fmt(price.eur, 2) + ' € at the live price). The more CBB you burn, the more games you get, with no limit.';
+      var inp = $('burnAmt'); inp.min = String(price.tokens);
+      if (!inp.value || Number(inp.value) < price.tokens) inp.value = String(price.tokens);
+    }
+    updateBtn();
+  }
+  function refreshPrice() {
+    return api('/api/price').then(function (j) {
+      if (j && j.ok) { price.tokens = Number(j.tokens); price.raw = String(j.raw); price.quote = j.quote; price.eur = Number(j.eur) || 0.05; price.eurPerToken = j.eurPerToken; }
+      else { price.tokens = null; price.raw = null; price.quote = null; }
+      showPrice(); return !!price.tokens;
+    }).catch(function () { price.tokens = null; showPrice(); return false; });
+  }
+  function loadConfig() {
+    return api('/api/config').then(function (j) {
+      if (j && j.ok) {
+        net.mint = j.mint; net.decimals = Number(j.decimals) || 6; net.rpc = j.rpc; net.cluster = j.cluster; net.ready = true;
+        var dev = j.cluster === 'devnet';
+        $('chipNet').hidden = !dev; $('netNote').hidden = !dev;
+      }
+      return refreshPrice();
+    }).catch(function () { return refreshPrice(); });
+  }
+
+  /* ---------- Phantom ---------- */
+  var provider = null, pubkey = null;
+  function getProvider() {
+    var p = (window.phantom && window.phantom.solana) || window.solana;
+    return p && p.isPhantom ? p : null;
+  }
+  function shortAddr(a) { return a ? a.slice(0, 4) + '…' + a.slice(-4) : 'not connected'; }
+  function walletUI() { $('rowWallet').textContent = shortAddr(pubkey); connectBtn.textContent = pubkey ? 'Phantom connected' : 'Connect Phantom'; }
+  function ensureWallet() {
+    provider = getProvider();
+    if (!provider) { var e = new Error('Phantom not found. Install it from https://phantom.app (or open this page inside the Phantom app), then reload.'); e.friendly = true; throw e; }
+    if (pubkey) return Promise.resolve(pubkey);
+    return provider.connect().then(function (r) { pubkey = (r.publicKey || provider.publicKey).toString(); walletUI(); return pubkey; });
+  }
+  connectBtn.addEventListener('click', function () {
+    setStatus('');
+    ensureWallet().catch(function (e) { setStatus(e.friendly ? e.message : 'Connection cancelled.', true); });
+  });
+
+  var TOKEN_PROGRAM = 'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA';
+  var ATA_PROGRAM = 'ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL';
+  function buildBurnTx(S, owner, rawAmount) {
+    var mint = new S.PublicKey(net.mint), tokenProg = new S.PublicKey(TOKEN_PROGRAM);
+    var ata = S.PublicKey.findProgramAddressSync([owner.toBuffer(), tokenProg.toBuffer(), mint.toBuffer()], new S.PublicKey(ATA_PROGRAM))[0];
+    var data = new Uint8Array(10); data[0] = 15; /* BurnChecked */
+    new DataView(data.buffer).setBigUint64(1, rawAmount, true); data[9] = net.decimals;
+    var ix = new S.TransactionInstruction({ programId: tokenProg, keys: [
+      { pubkey: ata, isSigner: false, isWritable: true }, { pubkey: mint, isSigner: false, isWritable: true }, { pubkey: owner, isSigner: true, isWritable: false }
+    ], data: data });
+    return new S.Transaction().add(ix);
+  }
+  function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+
+  /* Burn with Phantom, then ask the server to verify it and give the games. */
+  async function buy(thenPlay) {
+    if (paying) return;
+    paying = true; updateBtn(); setStatus('');
+    try {
+      await ensureWallet();
+      if (!net.ready) await loadConfig();
+      if (!(await refreshPrice())) throw Object.assign(new Error('The CBB price is not available right now. Try again in a moment.'), { friendly: true });
+      var raw;
+      if (thenPlay) raw = BigInt(price.raw);
+      else {
+        var amt = parseFloat(String($('burnAmt').value).replace(',', '.'));
+        if (!(amt >= price.tokens)) throw Object.assign(new Error('Minimum: ' + fmt(price.tokens, 6) + ' ' + CONFIG.ticker + '.'), { friendly: true });
+        raw = BigInt(Math.round(amt * Math.pow(10, net.decimals)));
+        if (raw < BigInt(price.raw)) raw = BigInt(price.raw);
+      }
+      var S = window.solanaWeb3;
+      if (!S) throw Object.assign(new Error('The Solana library did not load. Reload the page.'), { friendly: true });
+      var conn = new S.Connection(net.rpc, 'confirmed');
+      var owner = new S.PublicKey(pubkey);
+      var tx = buildBurnTx(S, owner, raw);
+      var bh = await conn.getLatestBlockhash('confirmed');
+      tx.feePayer = owner; tx.recentBlockhash = bh.blockhash;
+      setStatus('Confirm the burn in Phantom…');
+      var signed = await provider.signTransaction(tx);
+      setStatus('Burning…');
+      var sig = await conn.sendRawTransaction(signed.serialize());
+      await conn.confirmTransaction({ signature: sig, blockhash: bh.blockhash, lastValidBlockHeight: bh.lastValidBlockHeight }, 'confirmed');
+      setStatus('Burn confirmed. Checking it with the server…');
+      var res = null, i;
+      for (i = 0; i < 6; i++) {
+        res = await api('/api/verify-burn', { signature: sig, player: pubkey, quote: price.quote });
+        if (res && res.ok) break;
+        if (res && res.status === 409) break;
+        await sleep(1500);
+      }
+      if (!res || !res.ok) throw Object.assign(new Error('The server could not verify the burn (' + ((res && res.error) || 'no answer') + '). Your burn is on the blockchain: ' + sig), { friendly: true });
+      vouchers.push({ token: res.token, games: res.games }); saveVouchers();
+      setStatus(fmt(Number(raw) / Math.pow(10, net.decimals), 6) + ' ' + CONFIG.ticker + ' burned, +' + res.games + ' game' + (res.games > 1 ? 's' : '') + '.');
+      loadBoard(); updateHUD(); paying = false; updateBtn();
+      if (thenPlay && state !== 'playing') start();
+    } catch (e) {
+      paying = false; updateBtn();
+      var m = e && e.message ? String(e.message) : 'Payment cancelled.';
+      if (/reject|denied|cancel/i.test(m) && !e.friendly) m = 'Payment cancelled in Phantom.';
+      else if (!e.friendly && /insufficient|0x1|no record|could not find account|Attempt to debit/i.test(m)) m = 'Not enough CBB (or no CBB account) in this wallet.';
+      setStatus(m, true);
+      if (thenPlay) showTab('Burn');
+    }
+  }
+
+  /* ---------- World leaderboard (server) ---------- */
+  var lb = { top: [], state: 'loading' };
+  function renderWorld() {
+    if (lb.state === 'ready' && lb.top.length) { var f = lb.top[0]; w1who.textContent = f.tag; w1pts.textContent = fmt(f.score, 0) + ' pts · lvl ' + f.level; }
+    else {
+      w1pts.textContent = '';
+      w1who.textContent = lb.state === 'ready' ? 'No score yet. Be the first.' : lb.state === 'loading' ? 'Loading leaderboard…' : 'Leaderboard unreachable for now.';
+    }
+  }
+  function renderList() {
+    mList.textContent = ''; mNote.textContent = '';
+    if (lb.state !== 'ready') { mNote.textContent = lb.state === 'loading' ? 'Loading…' : 'Leaderboard unreachable for now.'; return; }
+    if (!lb.top.length) { mNote.textContent = 'No score yet. Play a game to open the leaderboard.'; return; }
+    lb.top.forEach(function (p, i) {
+      var li = document.createElement('li');
+      if (i === 0) li.className = 'first';
+      var mine = p.tag === currentTag(); if (mine) li.className += ' me';
+      var rk = document.createElement('span'); rk.className = 'rk'; rk.textContent = '#' + (i + 1);
+      var tg = document.createElement('span'); tg.className = 'tg'; tg.textContent = p.tag + (mine ? ' (you)' : '');
+      var sc = document.createElement('span'); sc.className = 'sc'; sc.textContent = fmt(p.score, 0);
+      var sm = document.createElement('small'); sm.textContent = 'lvl ' + p.level; sc.appendChild(sm);
+      li.appendChild(rk); li.appendChild(tg); li.appendChild(sc); mList.appendChild(li);
+    });
+  }
+  function renderLb() { renderWorld(); renderList(); }
+  function loadBoard() {
+    return api('/api/leaderboard').then(function (j) {
+      if (j && j.ok) {
+        lb.top = (j.top || []).map(function (x) { return { tag: String(x.tag || 'Player').slice(0, 24), score: Number(x.score) || 0, level: Number(x.level) || 1 }; });
+        lb.state = 'ready';
+        burnedTokens = Number(j.burned || 0) / Math.pow(10, net.decimals); showBurned();
+      } else lb.state = 'offline';
+      renderLb();
+    }).catch(function () { lb.state = 'offline'; renderLb(); });
+  }
+  async function submitScore(finalScore, finalLevel, token) {
+    if (!token) { ovNote.textContent = 'No paid game attached: score not sent.'; return; }
+    ovNote.textContent = 'Sending score…';
+    try {
+      var r = await api('/api/score', { token: token, tag: currentTag(), score: finalScore, level: finalLevel });
+      ovNote.textContent = r && r.ok ? 'Score sent to the world leaderboard.' : 'Score not saved (' + ((r && r.error) || 'server error') + ').';
+      loadBoard();
+    } catch (e) { ovNote.textContent = 'Score not saved: server unreachable.'; }
+  }
+  function openLb() { renderList(); modal.hidden = false; mClose.focus(); }
+  function closeLb() { modal.hidden = true; lbOpen.focus(); }
+  lbOpen.addEventListener('click', function () { loadBoard(); openLb(); });
+  mClose.addEventListener('click', closeLb);
+  modal.addEventListener('click', function (e) { if (e.target === modal) closeLb(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !modal.hidden) closeLb(); });
+
+  /* ---------- Game ---------- */
+  function start() {
+    var v = null, i;
+    for (i = 0; i < vouchers.length; i++) if (vouchers[i].games > 0) { v = vouchers[i]; break; }
+    if (!v || state === 'playing') return;
+    v.games--; currentToken = v.token;
+    vouchers = vouchers.filter(function (x) { return x.games > 0; }); saveVouchers();
+    score = 0; streak = 0; lives = CONFIG.lives;
+    level = 1; hits = 0;
+    targets = []; parts = []; floats = []; tracer = null; shotCd = 0; bannerT = 0; redFlash = 0; state = 'playing';
+    overlay.hidden = true; renderLives(); updateHUD(); spawnT = 0.5;
+  }
+  function finish() {
+    state = 'over';
+    var rec = score > best;
+    if (rec) { best = score; lsSet('cbb-best', String(best)); }
+    updateHUD();
+    showOverlay(rec && score > 0 ? 'New record' : 'Game over',
+      'Level ' + level + ' · ' + hits + ' bitcoin' + (hits > 1 ? 's' : '') + ' hit.', fmt(score, 0), '');
+    var tk = currentToken; currentToken = null;
+    submitScore(score, level, tk);
+  }
+  function spawn() {
+    var fromLeft = Math.random() < 0.5, gold = Math.random() < 0.2, rr = (gold ? 6.5 : 9.5) * rsc(level), dir = fromLeft ? 1 : -1;
+    targets.push({
+      x: fromLeft ? -rr : W + rr, y: H * 0.62 - rnd(0, 40),
+      vx: dir * (gold ? rnd(150, 200) : rnd(95, 155)), vy: -(gold ? rnd(330, 370) : rnd(290, 350)),
+      r: rr, gold: gold, rot: 0, spin: rnd(-4, 4)
+    });
+  }
+  function burst(x, y, col, n) {
+    for (var i = 0; i < n; i++) { var a = rnd(0, 6.283), s = rnd(40, 170); parts.push({ x: x, y: y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, t: 0, life: rnd(0.35, 0.7), col: col, r: rnd(1.2, 2.8) }); }
+  }
+  function gunAngle() {
+    var a = Math.atan2(aim.y - SHOULDER.y, aim.x - SHOULDER.x);
+    return Math.max(-Math.PI + 0.15, Math.min(-0.15, a));
+  }
+  function muzzle() { var a = gunAngle(); return { x: SHOULDER.x + Math.cos(a) * 46, y: SHOULDER.y + Math.sin(a) * 46 }; }
+  function shoot(px, py) {
+    if (state !== 'playing' || shotCd > 0) return;
+    shotCd = 0.25; aim.x = px; aim.y = py; flash = 0.12;
+    var m = muzzle(); tracer = { x1: m.x, y1: m.y, x2: px, y2: py, t: 0.12 };
+    var hitT = null, bd = 1e9, i, d, reach = assist(level);
+    for (i = 0; i < targets.length; i++) {
+      d = Math.hypot(targets[i].x - px, targets[i].y - py) - targets[i].r;
+      if (d <= reach && d < bd) { hitT = targets[i]; bd = d; }
+    }
+    if (hitT) {
+      var pts = (hitT.gold ? 30 : 10) + Math.min(streak, 20) * 5;
+      streak++; hits++; score += pts;
+      targets.splice(targets.indexOf(hitT), 1);
+      burst(hitT.x, hitT.y, hitT.gold ? '#ffc94a' : '#f7931a', 16);
+      floats.push({ x: hitT.x, y: hitT.y - 6, t: 0, txt: '+' + pts, col: hitT.gold ? '#ffc94a' : '#f7931a' });
+      var nl = 1 + Math.floor(hits / CONFIG.hitsPerLevel);
+      if (nl > level) { level = nl; bannerT = 1.1; bannerTxt = 'LEVEL ' + level; }
+      updateHUD();
+    } else { streak = 0; burst(px, py, '#8f9dbb', 6); }
+  }
+  function missed(t) {
+    lives--; streak = 0; redFlash = 0.3; renderLives();
+    floats.push({ x: Math.max(30, Math.min(W - 30, t.x)), y: H * 0.6, t: 0, txt: 'MISS', col: '#ff4466' });
+    if (lives <= 0) finish();
+  }
+
+  function update(dt) {
+    var i;
+    for (i = 0; i < snow.length; i++) {
+      var f = snow[i]; f.y += f.s * dt; f.d += dt; f.x += Math.sin(f.d) * 8 * dt;
+      if (f.y > H) { f.y = -4; f.x = rnd(0, W); }
+    }
+    if (flash > 0) flash -= dt;
+    if (redFlash > 0) redFlash -= dt;
+    if (bannerT > 0) bannerT -= dt;
+    if (shotCd > 0) shotCd -= dt;
+    if (tracer) { tracer.t -= dt; if (tracer.t <= 0) tracer = null; }
+    for (i = parts.length - 1; i >= 0; i--) {
+      var p = parts[i]; p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 220 * dt;
+      if (p.t > p.life) parts.splice(i, 1);
+    }
+    for (i = floats.length - 1; i >= 0; i--) { floats[i].t += dt; floats[i].y -= 26 * dt; if (floats[i].t > 0.9) floats.splice(i, 1); }
+    if (state !== 'playing') return;
+    var sdt = dt * ts(level);
+    for (i = targets.length - 1; i >= 0; i--) {
+      var t = targets[i]; t.x += t.vx * sdt; t.vy += G * sdt; t.y += t.vy * sdt; t.rot += t.spin * sdt;
+      if ((t.y > H * 0.66 && t.vy > 0) || t.x < -50 || t.x > W + 50) {
+        targets.splice(i, 1); missed(t);
+        if (state !== 'playing') return;
+      }
+    }
+    spawnT -= dt;
+    if (spawnT <= 0 && targets.length < maxSim(level)) { spawn(); spawnT = rnd(0.8, 1.2) / ts(level); }
+  }
+
+  function drawTarget(t) {
+    ctx.save(); ctx.translate(t.x, t.y); ctx.rotate(t.rot * 0.25);
+    var col = t.gold ? '#ffc94a' : '#f7931a';
+    ctx.shadowColor = col; ctx.shadowBlur = 14;
+    var gr = ctx.createRadialGradient(-t.r * 0.3, -t.r * 0.3, 1, 0, 0, t.r);
+    gr.addColorStop(0, t.gold ? '#fff0b8' : '#ffd08a'); gr.addColorStop(1, t.gold ? '#c88a00' : '#b85c00');
+    ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(0, 0, t.r, 0, 6.283); ctx.fill();
+    ctx.shadowBlur = 0; ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = t.gold ? '#5a3a00' : '#3a1c00';
+    ctx.font = '700 ' + Math.round(t.r * 1.1) + 'px JetBrains Mono, monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(t.gold ? '\u2605' : '\u20bf', 0, 1);
+    ctx.restore();
+  }
+  function drawSanta() {
+    var c = ctx, a = gunAngle();
+    c.fillStyle = '#1b1330'; c.fillRect(SX - 10, SY - 18, 8, 18); c.fillRect(SX + 2, SY - 18, 8, 18);
+    c.fillStyle = '#07070c'; c.fillRect(SX - 12, SY - 4, 11, 5); c.fillRect(SX + 1, SY - 4, 11, 5);
+    c.fillStyle = '#e0243f'; c.fillRect(SX - 14, SY - 54, 28, 38);
+    c.fillStyle = '#f4f7ff'; c.fillRect(SX - 14, SY - 20, 28, 4);
+    c.fillStyle = '#0b0f1a'; c.fillRect(SX - 14, SY - 38, 28, 5);
+    c.fillStyle = '#ffc94a'; c.fillRect(SX - 3, SY - 39, 6, 7);
+    c.fillStyle = '#f2c9a5'; c.beginPath(); c.arc(SX, SY - 64, 9, 0, 6.283); c.fill();
+    c.fillStyle = '#f4f7ff'; c.beginPath(); c.arc(SX, SY - 62, 9, 0, Math.PI); c.fill();
+    c.save(); c.shadowColor = '#3be8ff'; c.shadowBlur = 8;
+    c.fillStyle = '#05080f'; c.fillRect(SX - 8, SY - 68, 16, 5);
+    c.fillStyle = '#3be8ff'; c.fillRect(SX - 6, SY - 66, 4, 1.5); c.fillRect(SX + 2, SY - 66, 4, 1.5);
+    c.restore();
+    c.fillStyle = '#e0243f'; c.beginPath(); c.moveTo(SX - 10, SY - 71); c.lineTo(SX + 10, SY - 71); c.lineTo(SX + 14, SY - 90); c.closePath(); c.fill();
+    c.fillStyle = '#f4f7ff'; c.fillRect(SX - 11, SY - 73, 22, 5);
+    c.beginPath(); c.arc(SX + 14, SY - 90, 4, 0, 6.283); c.fill();
+    c.save(); c.translate(SHOULDER.x, SHOULDER.y); c.rotate(a);
+    c.fillStyle = '#3d4b2c'; c.fillRect(-12, -6, 8, 12);
+    c.fillStyle = '#56683f'; c.fillRect(-6, -4.5, 44, 9);
+    c.fillStyle = '#ffc94a'; c.fillRect(6, -4.5, 3, 9); c.fillRect(22, -4.5, 3, 9);
+    c.fillStyle = '#3d4b2c'; c.fillRect(36, -7, 9, 14);
+    c.shadowColor = '#3be8ff'; c.shadowBlur = 8; c.fillStyle = '#3be8ff'; c.fillRect(43, -4, 2.5, 8);
+    c.shadowBlur = 0; c.fillStyle = '#6b3d1e'; c.fillRect(14, 4, 5, 8);
+    c.restore();
+  }
+  function draw() {
+    var c = ctx, i;
+    c.drawImage(bg, 0, 0, W, H);
+    c.fillStyle = 'rgba(255,255,255,0.8)';
+    for (i = 0; i < snow.length; i++) { c.beginPath(); c.arc(snow[i].x, snow[i].y, snow[i].r, 0, 6.283); c.fill(); }
+    for (i = 0; i < targets.length; i++) drawTarget(targets[i]);
+    drawSanta();
+    if (tracer) {
+      c.save(); c.globalAlpha = Math.max(0, tracer.t / 0.12); c.strokeStyle = '#3be8ff'; c.lineWidth = 2; c.shadowColor = '#3be8ff'; c.shadowBlur = 10;
+      c.beginPath(); c.moveTo(tracer.x1, tracer.y1); c.lineTo(tracer.x2, tracer.y2); c.stroke(); c.restore();
+    }
+    if (flash > 0) {
+      var m = muzzle(); c.save(); c.fillStyle = '#ffc94a'; c.shadowColor = '#ffc94a'; c.shadowBlur = 16;
+      c.beginPath(); c.arc(m.x, m.y, 9 * (flash / 0.12), 0, 6.283); c.fill(); c.restore();
+    }
+    for (i = 0; i < parts.length; i++) {
+      var p = parts[i]; c.globalAlpha = Math.max(0, 1 - p.t / p.life); c.fillStyle = p.col;
+      c.beginPath(); c.arc(p.x, p.y, p.r, 0, 6.283); c.fill();
+    }
+    c.globalAlpha = 1;
+    c.font = '700 16px JetBrains Mono, monospace'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    for (i = 0; i < floats.length; i++) { c.globalAlpha = Math.max(0, 1 - floats[i].t / 0.9); c.fillStyle = floats[i].col; c.fillText(floats[i].txt, floats[i].x, floats[i].y); }
+    c.globalAlpha = 1;
+    if (redFlash > 0) { c.fillStyle = 'rgba(255,68,102,' + (0.35 * redFlash / 0.3).toFixed(3) + ')'; c.fillRect(0, 0, W, H); }
+    if (bannerT > 0) {
+      c.save(); c.globalAlpha = Math.min(1, bannerT / 0.5); c.font = '700 34px Space Grotesk, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.shadowColor = '#3be8ff'; c.shadowBlur = 18; c.fillStyle = '#e8eefc'; c.fillText(bannerTxt, W / 2, 150); c.restore();
+    }
+    if (state === 'playing' && pointerSeen) {
+      c.strokeStyle = 'rgba(59,232,255,0.85)'; c.lineWidth = 1.5;
+      c.beginPath(); c.arc(aim.x, aim.y, 11, 0, 6.283); c.moveTo(aim.x - 17, aim.y); c.lineTo(aim.x - 6, aim.y);
+      c.moveTo(aim.x + 6, aim.y); c.lineTo(aim.x + 17, aim.y); c.moveTo(aim.x, aim.y - 17); c.lineTo(aim.x, aim.y - 6);
+      c.moveTo(aim.x, aim.y + 6); c.lineTo(aim.x, aim.y + 17); c.stroke();
+    }
+  }
+
+  var last = performance.now();
+  function frame(now) {
+    var dt = Math.min(0.05, (now - last) / 1000); last = now;
+    update(dt); draw(); requestAnimationFrame(frame);
+  }
+  function toLogical(e) { var r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height }; }
+  cv.addEventListener('pointerdown', function (e) { e.preventDefault(); var p = toLogical(e); pointerSeen = true; shoot(p.x, p.y); });
+  cv.addEventListener('pointermove', function (e) { if (e.pointerType === 'mouse') { var p = toLogical(e); aim.x = p.x; aim.y = p.y; pointerSeen = true; } });
+  ovBtn.addEventListener('click', function () { if (credits() > 0) start(); else buy(true); });
+  buyBtn.addEventListener('click', function () { buy(false); });
+
+  fit(); initSnow(); renderLives(); updateHUD(); updateBtn(); renderLb(); showBurned(); walletUI();
+  window.addEventListener('resize', fit);
+  requestAnimationFrame(frame);
+  loadConfig().then(loadBoard);
+  setInterval(function () { if (state !== 'playing') loadBoard(); }, 30000);
+})();
+</script>
+</body></html>

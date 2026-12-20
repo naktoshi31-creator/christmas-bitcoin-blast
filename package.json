@@ -1,0 +1,1 @@
+{"name":"christmas-bitcoin-blast","version":"0.1.0","private":true,"type":"commonjs","scripts":{"test":"node test/run.js"},"engines":{"node":">=18"},"devDependencies":{"@solana/web3.js":"^1.98.0","@solana/spl-token":"^0.4.9"}}
