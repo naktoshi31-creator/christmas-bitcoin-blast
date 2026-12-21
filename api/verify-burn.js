@@ -10,13 +10,14 @@ module.exports = handle(async (req, res) => {
   const { signature, player, quote } = req.body || {};
   // price per game: the player's quote if still valid, otherwise the current price with a 5% margin
   let unit = readQuote(c.secret, quote);
-  if (!unit) { const g = await gamePrice({ mint: c.mint, decimals: c.decimals, gameEur: c.gameEur }); unit = g.unitRaw * 95n / 100n; }
+  if (!unit) { const g = await gamePrice({ mint: c.mint, decimals: c.decimals, gameUsd: c.gameUsd }); unit = g.unitRaw * 95n / 100n; }
   const r = await checkBurn({ rpcUrl: c.rpc, mint: c.mint, priceRaw: unit, maxAgeS: c.maxAgeS, signature: String(signature || ''), player: String(player || '') });
   if (!r.ok) return res.status(400).json(r);
   const fresh = await cmd('SET', 'burn:' + signature, '1', 'NX');
   if (!fresh) return res.status(409).json({ ok: false, error: 'signature already used' });
-  await cmd('SET', 'plays:' + signature, r.games, 'EX', '86400');   // one game per price unit burned, no limit
+  if (r.games > 0) await cmd('SET', 'plays:' + signature, r.games, 'EX', '86400');   // one game per price unit burned, no limit; a smaller burn only counts in the totals
   await cmd('INCRBY', 'stats:burned', r.burned);
-  await cmd('INCR', 'stats:games');
-  res.json({ ok: true, games: r.games, token: makeToken(c.secret, signature) });
+  await cmd('ZINCRBY', 'burners', r.burned, String(player));   // total burned per wallet, for the top burners tab
+  if (r.games > 0) await cmd('INCR', 'stats:games');
+  res.json({ ok: true, games: r.games, token: r.games > 0 ? makeToken(c.secret, signature) : null });
 });

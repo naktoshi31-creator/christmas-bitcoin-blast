@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Christmas Bitcoin Blast</title>
+<title>Chrismas Bitcoin Blast</title>
 <meta name="description" content="Santa shoots a bazooka at flying bitcoins. Burn CBB tokens with Phantom to play. World leaderboard.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -24,12 +24,15 @@ body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--f-
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chip { font-family: var(--f-mono); font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; padding: 4px 9px; border-radius: 999px; border: 1px solid var(--line); color: var(--mute); }
 .chip.price { color: var(--gold); border-color: rgba(255, 201, 74, .45); }
+.chip.vis { color: var(--mute); }
 .chip.net { color: var(--cyan); border-color: rgba(59, 232, 255, .45); }
 .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .logo { flex: none; width: 64px; height: 64px; }
 h1 { margin: 0; font-size: 2.1rem; line-height: 1.05; letter-spacing: -.02em; text-wrap: balance; }
 h1 .trap { color: var(--red); text-shadow: 0 0 18px rgba(255, 68, 102, .65); }
 .sub { margin: 0; color: var(--mute); max-width: 36ch; text-wrap: pretty; }
+.pricebar { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; min-width: 0; background: rgba(59, 232, 255, .14); border: 1px solid rgba(59, 232, 255, .55); border-left: 4px solid var(--cyan); border-radius: 12px; padding: 9px 12px; color: var(--cyan); font-family: var(--f-mono); font-size: 12.5px; font-weight: 700; }
+.pricebar small { font-weight: 400; color: var(--mute); font-size: 11px; }
 .world1 { display: flex; align-items: center; gap: 10px; min-width: 0; background: linear-gradient(90deg, rgba(255, 201, 74, .14), rgba(255, 201, 74, .03)); border: 1px solid rgba(255, 201, 74, .5); border-radius: 12px; padding: 9px 12px; box-shadow: 0 0 22px rgba(255, 201, 74, .12); }
 .world1 .rk { font-family: var(--f-mono); font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--gold); white-space: nowrap; }
 .world1 .who { flex: 1; min-width: 0; font-family: var(--f-mono); font-size: 13px; font-weight: 700; overflow-wrap: anywhere; }
@@ -89,6 +92,11 @@ canvas { display: block; width: 100%; height: auto; aspect-ratio: 9 / 14; touch-
 .tab:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
 .wp h4 { margin: 8px 0 0; font-size: .95rem; color: var(--cyan); }
 .wp p, .wp li { font-size: 13.5px; line-height: 1.55; margin: 0; }
+.wp .hilite { background: rgba(59, 232, 255, .14); border: 1px solid rgba(59, 232, 255, .55); border-left: 4px solid var(--cyan); border-radius: 10px; padding: 10px 12px; color: var(--cyan); }
+.wp .hilite { font-size: 16px; line-height: 1.5; }
+.wp .hilite a.addr { color: var(--cyan); text-decoration: underline; }
+.wp .hilite .addr { display: block; margin: 8px 0; font: 700 18px/1.3 ui-monospace, Menlo, Consolas, monospace; word-break: break-all; user-select: all; }
+.wp .hilite strong { color: var(--cyan); }
 .wp ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
 @media (prefers-reduced-motion: reduce) { .pip { transition: none; } }
 </style>
@@ -98,6 +106,7 @@ canvas { display: block; width: 100%; height: auto; aspect-ratio: 9 / 14; touch-
     <div class="chips">
       <span class="chip price" id="chipPrice">1 game</span>
       <span class="chip net" id="chipNet" hidden>Devnet test</span>
+      <span class="chip vis" id="chipVis" hidden title="Different visitors since the site went online, and visitors on the page in the last 2 minutes"></span>
     </div>
     <div class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" class="logo" width="64" height="64" aria-hidden="true">
   <circle cx="60" cy="60" r="57" fill="#080c1a" stroke="#3be8ff" stroke-width="3"/>
@@ -122,17 +131,19 @@ canvas { display: block; width: 100%; height: auto; aspect-ratio: 9 / 14; touch-
     </g>
   </g>
 </svg>
-    <h1>Christmas <span class="trap">Bitcoin Blast</span></h1></div>
+    <h1>Chrismas <span class="trap">Bitcoin Blast</span></h1></div>
     <p class="sub">Bitcoins fly across the sky. Hit them before they fall. Miss five and the game is over.</p>
   </header>
 
   <div class="tabs" role="tablist" aria-label="Sections">
     <button class="tab on" id="tabBtnGame" role="tab" aria-selected="true" aria-controls="tabGame" type="button">Game</button>
-    <button class="tab" id="tabBtnBurn" role="tab" aria-selected="false" aria-controls="tabBurn" type="button">Pay and burn</button>
+    <button class="tab" id="tabBtnBurn" role="tab" aria-selected="false" aria-controls="tabBurn" type="button">Burn</button>
     <button class="tab" id="tabBtnWp" role="tab" aria-selected="false" aria-controls="tabWp" type="button">White paper</button>
+    <button class="tab" id="tabBtnTop" role="tab" aria-selected="false" aria-controls="tabTop" type="button">Top burners</button>
   </div>
 
   <div id="tabGame" role="tabpanel" class="panel">
+  <section class="pricebar" id="priceBar" aria-live="off" aria-label="Live CBB price"><span id="pbMain">CBB price: loading…</span><small id="pbTime"></small></section>
   <section class="world1" aria-label="World number 1">
     <span class="rk">#1 world</span>
     <span class="who" id="w1who">Loading leaderboard…</span>
@@ -162,45 +173,58 @@ canvas { display: block; width: 100%; height: auto; aspect-ratio: 9 / 14; touch-
         <input id="pseudo" type="text" maxlength="14" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Player">
         <span class="num" id="tagnum">#0000</span>
       </div>
+      <div class="tagrow" id="ovAmtRow"><label for="ovAmt">Burn (CBB)</label><input id="ovAmt" type="number" inputmode="decimal" min="0" step="0.000001" value=""></div>
       <div class="ovnote" id="ovNote" aria-live="polite"></div>
       <button class="btn" id="ovBtn" type="button">Play</button>
     </div>
   </div>
   </div>
 
+  <div id="tabTop" role="tabpanel" class="panel" hidden>
+  <section class="card" aria-labelledby="topTitle">
+    <h3 id="topTitle">Top 10 burners</h3>
+    <p class="note">The wallets that burned the most CBB. Only the start and the end of each wallet address are shown.</p>
+    <ol class="lb" id="topList"></ol>
+    <p class="note" id="topNote" aria-live="polite">Loading…</p>
+  </section>
+  </div>
+
   <div id="tabWp" role="tabpanel" class="panel" hidden>
   <article class="card wp">
-    <h3>CBB token white paper (Christmas Bitcoin Blast), by Naktoshi</h3>
-    <p class="note"><strong>Draft document, not validated.</strong> This text has been reviewed neither by the AMF nor by a lawyer. Passages in square brackets must be completed before any sale. It is not investment advice.</p>
+    <h3>CBB token white paper (Chrismas Bitcoin Blast), by Naktoshi</h3>
+    <p class="note">Version of 21 December 2026.</p>
 
     <h4>1. Warning</h4>
-    <p>The CBB token is used only to buy games of "Christmas Bitcoin Blast". It is not an investment. Its value can fall to zero and you can lose everything you put in. No gain, no price rise and no resale is promised. Only buy what you can afford to lose.</p>
+    <p>The CBB token is used only to play "Chrismas Bitcoin Blast", by burning it. It is not an investment. Its value can fall to zero and you can lose everything you put in. No gain, no price rise and no resale is promised. Only buy what you can afford to lose.</p>
     <p><strong>Crypto-currencies can be addictive.</strong> Fast-moving prices, the urge to win back a loss and the hope of a quick gain push people to spend more than planned, as with gambling. Do not reinvest to make up for a loss, do not go into debt and never use money meant for rent, bills or food. If you struggle to stop, talk to someone close to you or to a gambling-help service in your country.</p>
     <p><strong>Do not invest without knowing what you are doing.</strong> Before any purchase, understand what a token, a wallet, an address and an irreversible transaction are. If you cannot explain what you are buying and why, do not buy. Informing yourself, learning and asking a licensed professional costs less than a loss. This game is played for fun: do not use it as a way to make money.</p>
     <p>This document gives no investment advice: it describes the token and its risks, without recommending that you buy, keep or sell it.</p>
 
     <h4>2. Who issues the token</h4>
-    <p>Author and creator of the site: Naktoshi. Legal issuer: [first and last name or company name, SIRET number, address, contact e-mail]. The issuer is one person, with no team or management company. They are also the creator of the site and of the game "Christmas Bitcoin Blast": they designed it and put it online.</p>
+    <p>Author, creator of the site and issuer of the token: Naktoshi. There is no contact address: the issuer cannot be reached by players. The issuer is one person, with no team or management company.</p>
 
     <h4>3. The project</h4>
-    <p>"Christmas Bitcoin Blast" is a skill game in the browser. Santa shoots a bazooka at small bitcoins. The player has five chances to miss a bitcoin and the game continues with no level limit. The game pays out no winnings in money or in tokens.</p>
+    <p>"Chrismas Bitcoin Blast" is a skill game in the browser. Santa shoots a bazooka at small bitcoins. The player has five chances to miss a bitcoin and the game continues with no level limit. The game pays out no winnings in money or in tokens.</p>
 
     <h4>An idea from Bitcoin</h4>
-    <p>In 2008, Satoshi Nakamoto published the Bitcoin white paper, launched the network in 2009, then gradually left the community to carry it. Christmas Bitcoin Blast is inspired by this, on a very small scale. After launch, the mint and freeze authorities of the CBB token are abandoned: the token is in the hands of those who hold and use it, no longer in those of its creator. The author signs as Naktoshi, as Satoshi Nakamoto did before. They remain responsible for the project and keep control of the site and the game server to fix a bug. But they can neither create CBB, nor freeze any, nor change the token itself. The token is in the hands of the people.</p>
+    <p>In 2008, Satoshi Nakamoto published the Bitcoin white paper, launched the network in 2009, then gradually left the community to carry it. Chrismas Bitcoin Blast is inspired by this, on a very small scale. After launch, the mint and freeze authorities of the CBB token are abandoned: the token is in the hands of those who hold and use it, no longer in those of its creator. The author signs as Naktoshi, as Satoshi Nakamoto did before. The code is open, so anyone can fix it or host their own version. The author can neither create CBB, nor freeze any, nor change the token itself. The token is in the hands of the people.</p>
+
+    <p>Chrismas Bitcoin Blast has no link with the Bitcoin network, its developers or any company of the Bitcoin ecosystem. The word "Bitcoin" is only part of the name of the game.</p>
 
         <h4>Open code</h4>
-    <p>The source code of the game and of its server is published openly, under the MIT licence: [code address]. Anyone can read it, copy it, fix it and host their own version, with no permission needed. Secret keys and passwords are never published. This also means that anyone can run a copy of the game with another token or a fake token: only the token address given in part 4 is the real one.</p>
+    <p>The source code of the game and of its server is published openly, under the MIT licence: <a href="https://github.com/naktoshi31-creator/christmas-bitcoin-blast" target="_blank" rel="noopener">github.com/naktoshi31-creator/christmas-bitcoin-blast</a>. Anyone can read it, copy it, fix it and host their own version, with no permission needed. Secret keys and passwords are never published.</p>
+    <p class="hilite"><strong>Important: always check the token address.</strong> Because the code is open, anyone can copy this game and run it with another token or a fake token, on a site that looks the same. Only this address is the real CBB: <a class="addr" href="https://solscan.io/token/AEpvzdH7qUuxxLp1AvFDkAYRbfcAfGeRH5YvyJBrpump" target="_blank" rel="noopener noreferrer">AEpvzdH7qUuxxLp1AvFDkAYRbfcAfGeRH5YvyJBrpump</a> Click it to open the token page on Solscan, a public Solana explorer, and check that the name is Chrismas Bitcoin Blast, the symbol is CBB and the current supply is 1,000,000,000 minus everything burned so far. The supply only goes down, so it must never be above 1,000,000,000, and the burned amount shown on the site must match. If anything differs, do not burn. It is the same address as in part 4. Before you burn anything, compare the address in your wallet with the one in part 4. A burn cannot be undone.</p>
 
     <h4>4. The token</h4>
     <ul>
-      <li>Name: Christmas Bitcoin Blast. Symbol: CBB.</li>
-      <li>Blockchain: Solana. Token address: [to be filled in after creation].</li>
+      <li>Name: Chrismas Bitcoin Blast. Symbol: CBB.</li>
+      <li>Blockchain: Solana. Token address: AEpvzdH7qUuxxLp1AvFDkAYRbfcAfGeRH5YvyJBrpump.</li>
       <li>Total supply: 1,000,000,000 CBB, with 6 decimals. The mint and freeze authorities will be abandoned after launch: no one, the issuer included, will be able to create CBB or block an account.</li>
-      <li>Allocation: 4% of the supply, i.e. 40,000,000 CBB, is kept by the issuer at launch. The remaining 96% (960,000,000 CBB) is put into circulation via pump.fun. The issuer does not say what they will do with their share.</li>
+      <li>Creator fees: the fees that pump.fun pays to a token's creator on each trade are sent to the holders of CBB, not to the issuer, who keeps none of them. Under pump.fun's rules, they are shared among the wallets holding at least the minimum eligible amount, currently the equivalent of 20 US dollars. Rules and amounts are set by pump.fun and can change: see <a href="https://pump.fun/docs/fees" target="_blank" rel="noopener noreferrer">the pump.fun fees page</a>.</li>
     </ul>
 
     <h4>5. What the token is for</h4>
-    <p>One game costs the equivalent of 0.05 EUR in CBB. The amount of CBB is calculated at the current price and shown before payment. You pay by burning: with the Solana burn function, your wallet destroys the CBB you choose, for good. The burned tokens leave the supply and the issuer receives nothing. You may burn more than one game's worth: the more you burn, the more games you get, with no limit. The number of burned tokens and the remaining supply are shown in the "Pay and burn" tab and on the blockchain.</p>
+    <p>The minimum is one game, worth 0.055 US dollars in CBB. The amount of CBB is calculated at the current price and shown before the burn. You pay by burning: with the Solana burn function, your wallet destroys the CBB you choose, for good. The burned tokens leave the supply and the issuer receives nothing. To play, you burn at least one game's worth: the more you burn, the more games you get, with no limit. In the "Burn" tab you can also burn any smaller amount: it counts in the totals and in the Top burners list, but gives no game. The number of burned tokens and the remaining supply are shown in the "Burn" tab and on the blockchain.</p>
 
     <h4>6. What the token does not give</h4>
     <ul>
@@ -215,27 +239,18 @@ canvas { display: block; width: 100%; height: auto; aspect-ratio: 9 / 14; touch-
     <ul>
       <li>Total loss: the price can fall to zero.</li>
       <li>Low liquidity: it may be impossible to resell, or only at a very low price.</li>
-      <li>Volatile price: the number of CBB needed for one game changes with the price.</li>
+      <li>Volatile price: the number of CBB needed for one game changes with the price. The price shown on the site comes from an outside source and can be about 30 seconds late, so the amount shown may differ slightly from the real price at the moment you burn.</li>
       <li>Technical risk: game bug, wallet error, transaction sent to the wrong address. A blockchain transaction cannot be undone.</li>
       <li>Scams: fake tokens, fake sites and fake messages can copy the CBB name. Always check the token address given here.</li>
       <li>Legal risk: crypto-asset regulation is changing and may force the project to be changed or stopped.</li>
-      <li>The site is not eternal: it works only as long as it is hosted and running on Vercel and its database. The day it no longer runs (hosting stopped or changed, an outage left unrepaired), the game, the leaderboard and the purchase of games stop, with no notice and no refund. The CBB token keeps existing on the blockchain, but it can no longer be used to play.</li>
+      <li>The site is not eternal: it works only as long as it is hosted and running on Vercel and its database. The day it no longer runs (hosting stopped or changed, an outage left unrepaired), the game, the leaderboard and the purchase of games stop, with no notice and no refund. The CBB token keeps existing on the blockchain and can still be traded wherever it is listed, as long as a market exists, but it can no longer be used to play if the site goes down. Since the code is open and ready to use, the community is able to run its own version of the site, and the author hopes it will take over.</li>
     </ul>
-
-    <h4>8. Personal data</h4>
-    <p>The game stores your nickname, a player number and your best score for the leaderboard. Controller: [issuer]. Contact to view or delete your data: [e-mail].</p>
-
-    <h4>9. Regulatory status</h4>
-    <p>The issuer has asked, or will ask, the AMF whether the European MiCA regulation applies to this token and which formalities are required: [status of the procedure, date]. Until that answer is obtained, the token must not be offered to the public.</p>
-
-    <h4>10. Governing law</h4>
-    <p>French law. Document version: [date].</p>
   </article>
   </div>
 
   <div id="tabBurn" role="tabpanel" class="panel" hidden>
   <section class="card" aria-labelledby="payTitle">
-    <h3 id="payTitle">Pay with tokens, burned</h3>
+    <h3 id="payTitle">Burn tokens</h3>
     <dl class="rows">
       <div class="row"><dt>Wallet</dt><dd id="rowWallet">not connected</dd></div>
       <div class="row"><dt>1 game</dt><dd id="rowShots">up to 5 misses</dd></div>
@@ -243,8 +258,8 @@ canvas { display: block; width: 100%; height: auto; aspect-ratio: 9 / 14; touch-
       <div class="row"><dt>Equivalent</dt><dd id="rowTok">-</dd></div>
       <div class="row"><dt>Total supply</dt><dd id="rowSupply">-</dd></div>
       <div class="row"><dt>Burned</dt><dd id="rowBurn">-</dd></div>
+      <div class="row"><dt>Current supply</dt><dd id="rowCirc">-</dd></div>
       <div class="row"><dt>Share burned</dt><dd id="rowPct">-</dd></div>
-      <div class="row"><dt>Circulating</dt><dd id="rowCirc">-</dd></div>
     </dl>
     <button class="btn ghost" id="connectBtn" type="button">Connect Phantom</button>
     <div class="tagrow" style="max-width:none"><label for="burnAmt">Amount in CBB</label><input id="burnAmt" type="number" inputmode="decimal" min="0" step="0.000001" value=""></div>
@@ -256,6 +271,7 @@ canvas { display: block; width: 100%; height: auto; aspect-ratio: 9 / 14; touch-
   </section>
   </div>
 </main>
+<footer class="note" style="max-width:960px;margin:0 auto;padding:12px 16px 28px;text-align:center">Data kept by the game: your nickname and player number, your best score and level, and the wallet address of your burns (shown shortened in the Top burners list). No e-mail, no name. The visitor counter uses a random number kept in your browser, never your IP address. A wallet address and a burn are public on the Solana blockchain and cannot be erased.</footer>
 
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle" hidden>
   <div class="panel">
@@ -275,8 +291,8 @@ canvas { display: block; width: 100%; height: auto; aspect-ratio: 9 / 14; touch-
 
   /* ---------- Settings (price and network come from the server) ---------- */
   var CONFIG = { lives: 5, hitsPerLevel: 5, ticker: 'CBB', supply: 1000000000 };
-  var net = { mint: null, decimals: 6, rpc: null, cluster: 'mainnet-beta', ready: false };
-  var price = { tokens: null, raw: null, quote: null, eur: 0.05, eurPerToken: null };
+  var net = { mint: null, decimals: 6, rpc: null, cluster: 'mainnet-beta', tokenProgram: null, ready: false };
+  var price = { tokens: null, raw: null, quote: null, usd: 0.055, usdPerToken: null };
 
   /* Difficulty curve: ts = speed, rsc = bitcoin size, maxSim = bitcoins at once, assist = shot tolerance (px). */
   function dl(L) { return 5 + (L - 1) * 135.84 / 149; }
@@ -405,11 +421,12 @@ canvas { display: block; width: 100%; height: auto; aspect-ratio: 9 / 14; touch-
     for (i = 0; i < CONFIG.lives; i++) html += '<span class="pip' + (i >= lives ? ' used' : '') + '"></span>';
     elLives.innerHTML = html;
   }
-  function updateHUD() { elScore.textContent = score; elBest.textContent = best; elCredits.textContent = credits(); elLevel.textContent = level; }
+  function updateHUD() { elScore.textContent = score; elBest.textContent = best; elCredits.textContent = credits() >= 999000 ? '999,000+' : credits(); elLevel.textContent = level; }
   function updateBtn() {
     ovBtn.disabled = paying; buyBtn.disabled = paying;
     var t = price.tokens;
-    ovBtn.textContent = paying ? 'Processing…' : (credits() > 0 ? 'Play (1 game)' : (t ? 'Burn ' + fmt(t, 6) + ' ' + CONFIG.ticker + ' and play' : 'Burn and play'));
+    ovBtn.textContent = paying ? 'Processing…' : (credits() > 0 ? 'Play (1 game)' : 'Burn and play');
+    $('ovAmtRow').hidden = credits() > 0; $('ovAmt').disabled = paying;
   }
   function showOverlay(title, text, big, note) {
     ovTitle.textContent = title; ovText.textContent = text; ovNote.textContent = note || '';
@@ -421,7 +438,7 @@ canvas { display: block; width: 100%; height: auto; aspect-ratio: 9 / 14; touch-
 
   function showTab(name) {
     if (name !== 'Game' && state === 'playing') return;
-    ['Game', 'Burn', 'Wp'].forEach(function (n) {
+    ['Game', 'Burn', 'Wp', 'Top'].forEach(function (n) {
       var on = n === name;
       $('tab' + n).hidden = !on;
       $('tabBtn' + n).classList.toggle('on', on);
@@ -431,6 +448,7 @@ canvas { display: block; width: 100%; height: auto; aspect-ratio: 9 / 14; touch-
   $('tabBtnGame').addEventListener('click', function () { showTab('Game'); });
   $('tabBtnBurn').addEventListener('click', function () { showTab('Burn'); });
   $('tabBtnWp').addEventListener('click', function () { showTab('Wp'); });
+  $('tabBtnTop').addEventListener('click', function () { showTab('Top'); loadBoard(); });
 
   /* ---------- Server: settings, price, burned counter ---------- */
   var burnedTokens = null;
@@ -445,30 +463,40 @@ canvas { display: block; width: 100%; height: auto; aspect-ratio: 9 / 14; touch-
   function showPrice() {
     if (!price.tokens) {
       $('chipPrice').textContent = '1 game';
-      $('rowEur').textContent = fmt(price.eur, 2) + ' €';
+      $('rowEur').textContent = 'from $' + price.usd.toLocaleString('en-US', { maximumFractionDigits: 3 });
       $('rowTok').textContent = 'price unavailable';
       $('burnHint').textContent = 'The CBB price is not available right now. Try again in a moment.';
     } else {
       $('chipPrice').textContent = fmt(price.tokens, 6) + ' ' + CONFIG.ticker + ' · 1 game';
-      $('rowEur').textContent = fmt(price.eur, 2) + ' €';
+      $('rowEur').textContent = 'from $' + price.usd.toLocaleString('en-US', { maximumFractionDigits: 3 });
       $('rowTok').textContent = '≈ ' + fmt(price.tokens, 6) + ' ' + CONFIG.ticker;
-      $('burnHint').textContent = fmt(price.tokens, 6) + ' ' + CONFIG.ticker + ' = 1 game (worth ' + fmt(price.eur, 2) + ' € at the live price). The more CBB you burn, the more games you get, with no limit.';
-      var inp = $('burnAmt'); inp.min = String(price.tokens);
-      if (!inp.value || Number(inp.value) < price.tokens) inp.value = String(price.tokens);
+      $('burnHint').textContent = fmt(price.tokens, 6) + ' ' + CONFIG.ticker + ' = 1 game (worth $' + price.usd.toLocaleString('en-US', { maximumFractionDigits: 3 }) + ' at the live price) is the price of a game. Burn any amount you want here: one game for each full price you burn, with no limit. A smaller burn still counts in the totals but gives no game.';
+      var inp = $('burnAmt'); inp.min = '0';
+      if (!inp.value) inp.value = String(price.tokens);
+      var oi = $('ovAmt'); oi.min = String(price.tokens); if (!oi.value || Number(oi.value) < price.tokens) oi.value = String(price.tokens);
     }
     updateBtn();
   }
   function refreshPrice() {
     return api('/api/price').then(function (j) {
-      if (j && j.ok) { price.tokens = Number(j.tokens); price.raw = String(j.raw); price.quote = j.quote; price.eur = Number(j.eur) || 0.05; price.eurPerToken = j.eurPerToken; }
+      if (j && j.ok) { price.tokens = Number(j.tokens); price.raw = String(j.raw); price.quote = j.quote; price.usd = Number(j.usd) || 0.055; price.usdPerToken = j.usdPerToken; }
       else { price.tokens = null; price.raw = null; price.quote = null; }
       showPrice(); return !!price.tokens;
     }).catch(function () { price.tokens = null; showPrice(); return false; });
   }
+  function loadBanner() {
+    return api('/api/price').then(function (j) {
+      var u = j && Number(j.usdPerToken);
+      if (j && j.ok && u > 0) {
+        $('pbMain').textContent = '1 ' + CONFIG.ticker + ' = $' + u.toLocaleString('en-US', { minimumFractionDigits: 6, maximumSignificantDigits: 6 }) + ' USD · 1 game = ' + fmt(Number(j.tokens), 6) + ' ' + CONFIG.ticker;
+        $('pbTime').textContent = 'Live price in US dollars, updated ' + new Date().toLocaleTimeString('en-GB') + (net.cluster === 'devnet' ? ' (test price)' : '');
+      } else { $('pbMain').textContent = 'CBB price not available right now'; $('pbTime').textContent = ''; }
+    }).catch(function () { $('pbMain').textContent = 'CBB price not available right now'; $('pbTime').textContent = ''; });
+  }
   function loadConfig() {
     return api('/api/config').then(function (j) {
       if (j && j.ok) {
-        net.mint = j.mint; net.decimals = Number(j.decimals) || 6; net.rpc = j.rpc; net.cluster = j.cluster; net.ready = true;
+        net.mint = j.mint; net.tokenProgram = j.tokenProgram || null; net.decimals = Number(j.decimals) || 6; net.rpc = location.origin + '/api/rpc'; net.cluster = j.cluster; net.ready = true;
         var dev = j.cluster === 'devnet';
         $('chipNet').hidden = !dev; $('netNote').hidden = !dev;
       }
@@ -498,7 +526,7 @@ canvas { display: block; width: 100%; height: auto; aspect-ratio: 9 / 14; touch-
   var TOKEN_PROGRAM = 'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA';
   var ATA_PROGRAM = 'ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL';
   function buildBurnTx(S, owner, rawAmount) {
-    var mint = new S.PublicKey(net.mint), tokenProg = new S.PublicKey(TOKEN_PROGRAM);
+    var mint = new S.PublicKey(net.mint), tokenProg = new S.PublicKey(net.tokenProgram || TOKEN_PROGRAM);   /* legacy SPL Token or Token-2022, read from the blockchain by /api/config */
     var ata = S.PublicKey.findProgramAddressSync([owner.toBuffer(), tokenProg.toBuffer(), mint.toBuffer()], new S.PublicKey(ATA_PROGRAM))[0];
     var data = new Uint8Array(10); data[0] = 15; /* BurnChecked */
     new DataView(data.buffer).setBigUint64(1, rawAmount, true); data[9] = net.decimals;
@@ -518,12 +546,13 @@ canvas { display: block; width: 100%; height: auto; aspect-ratio: 9 / 14; touch-
       if (!net.ready) await loadConfig();
       if (!(await refreshPrice())) throw Object.assign(new Error('The CBB price is not available right now. Try again in a moment.'), { friendly: true });
       var raw;
-      if (thenPlay) raw = BigInt(price.raw);
-      else {
-        var amt = parseFloat(String($('burnAmt').value).replace(',', '.'));
-        if (!(amt >= price.tokens)) throw Object.assign(new Error('Minimum: ' + fmt(price.tokens, 6) + ' ' + CONFIG.ticker + '.'), { friendly: true });
+      {
+        var amt = parseFloat(String($(thenPlay ? 'ovAmt' : 'burnAmt').value).replace(',', '.'));
+        if (thenPlay && !(amt >= price.tokens)) throw Object.assign(new Error('Minimum to play: ' + fmt(price.tokens, 6) + ' ' + CONFIG.ticker + '.'), { friendly: true });
+        if (!(amt > 0)) throw Object.assign(new Error('Enter an amount of CBB to burn.'), { friendly: true });
         raw = BigInt(Math.round(amt * Math.pow(10, net.decimals)));
-        if (raw < BigInt(price.raw)) raw = BigInt(price.raw);
+        if (raw <= 0n) throw Object.assign(new Error('That amount is too small.'), { friendly: true });
+        if (thenPlay && raw < BigInt(price.raw)) raw = BigInt(price.raw);
       }
       var S = window.solanaWeb3;
       if (!S) throw Object.assign(new Error('The Solana library did not load. Reload the page.'), { friendly: true });
@@ -536,7 +565,13 @@ canvas { display: block; width: 100%; height: auto; aspect-ratio: 9 / 14; touch-
       var signed = await provider.signTransaction(tx);
       setStatus('Burning…');
       var sig = await conn.sendRawTransaction(signed.serialize());
-      await conn.confirmTransaction({ signature: sig, blockhash: bh.blockhash, lastValidBlockHeight: bh.lastValidBlockHeight }, 'confirmed');
+      var okTx = false, k;
+      for (k = 0; k < 40 && !okTx; k++) {   /* poll the status (no websocket needed) */
+        var st = (await conn.getSignatureStatuses([sig])).value[0];
+        if (st && st.err) throw new Error('The burn failed on the blockchain.');
+        if (st && (st.confirmationStatus === 'confirmed' || st.confirmationStatus === 'finalized')) okTx = true; else await sleep(1500);
+      }
+      if (!okTx) throw Object.assign(new Error('The burn was sent but is not confirmed yet. Check it on Solscan: ' + sig), { friendly: true });
       setStatus('Burn confirmed. Checking it with the server…');
       var res = null, i;
       for (i = 0; i < 6; i++) {
@@ -546,8 +581,8 @@ canvas { display: block; width: 100%; height: auto; aspect-ratio: 9 / 14; touch-
         await sleep(1500);
       }
       if (!res || !res.ok) throw Object.assign(new Error('The server could not verify the burn (' + ((res && res.error) || 'no answer') + '). Your burn is on the blockchain: ' + sig), { friendly: true });
-      vouchers.push({ token: res.token, games: res.games }); saveVouchers();
-      setStatus(fmt(Number(raw) / Math.pow(10, net.decimals), 6) + ' ' + CONFIG.ticker + ' burned, +' + res.games + ' game' + (res.games > 1 ? 's' : '') + '.');
+      if (res.games > 0 && res.token) { vouchers.push({ token: res.token, games: res.games }); saveVouchers(); }
+      setStatus(fmt(Number(raw) / Math.pow(10, net.decimals), 6) + ' ' + CONFIG.ticker + ' burned' + (res.games > 0 ? ', +' + res.games + ' game' + (res.games > 1 ? 's' : '') + '.' : '. Thank you! It is less than one game, so it adds no game.'));
       loadBoard(); updateHUD(); paying = false; updateBtn();
       if (thenPlay && state !== 'playing') start();
     } catch (e) {
@@ -569,6 +604,21 @@ canvas { display: block; width: 100%; height: auto; aspect-ratio: 9 / 14; touch-
       w1who.textContent = lb.state === 'ready' ? 'No score yet. Be the first.' : lb.state === 'loading' ? 'Loading leaderboard…' : 'Leaderboard unreachable for now.';
     }
   }
+  var burners = [];
+  function renderBurners() {
+    var ul = $('topList'), nt = $('topNote'); ul.textContent = '';
+    if (lb.state !== 'ready') { nt.textContent = lb.state === 'loading' ? 'Loading…' : 'Unreachable for now.'; return; }
+    if (!burners.length) { nt.textContent = 'No burn yet.'; return; }
+    nt.textContent = '';
+    burners.forEach(function (p, i) {
+      var li = document.createElement('li'); if (i === 0) li.className = 'first';
+      var mine = pubkey && p.wallet === shortAddr(pubkey); if (mine) li.className += ' me';
+      var rk = document.createElement('span'); rk.className = 'rk'; rk.textContent = '#' + (i + 1);
+      var tg = document.createElement('span'); tg.className = 'tg'; tg.textContent = p.wallet + (mine ? ' (you)' : '');
+      var sc = document.createElement('span'); sc.className = 'sc'; sc.textContent = fmt(p.amount, 2) + ' ' + CONFIG.ticker;
+      li.appendChild(rk); li.appendChild(tg); li.appendChild(sc); ul.appendChild(li);
+    });
+  }
   function renderList() {
     mList.textContent = ''; mNote.textContent = '';
     if (lb.state !== 'ready') { mNote.textContent = lb.state === 'loading' ? 'Loading…' : 'Leaderboard unreachable for now.'; return; }
@@ -584,13 +634,16 @@ canvas { display: block; width: 100%; height: auto; aspect-ratio: 9 / 14; touch-
       li.appendChild(rk); li.appendChild(tg); li.appendChild(sc); mList.appendChild(li);
     });
   }
-  function renderLb() { renderWorld(); renderList(); }
+  function renderLb() { renderWorld(); renderList(); renderBurners(); }
   function loadBoard() {
     return api('/api/leaderboard').then(function (j) {
       if (j && j.ok) {
         lb.top = (j.top || []).map(function (x) { return { tag: String(x.tag || 'Player').slice(0, 24), score: Number(x.score) || 0, level: Number(x.level) || 1 }; });
+        burners = (j.burners || []).map(function (x) { return { wallet: String(x.wallet || ''), amount: Number(x.raw || 0) / Math.pow(10, net.decimals) }; });
         lb.state = 'ready';
-        burnedTokens = Number(j.burned || 0) / Math.pow(10, net.decimals); showBurned();
+        burnedTokens = Number(j.burned || 0) / Math.pow(10, net.decimals);
+        if (j.supply && /^\d+$/.test(String(j.supply.amount))) { var cur = Number(j.supply.amount) / Math.pow(10, Number(j.supply.decimals) || 6); burnedTokens = Math.max(0, CONFIG.supply - cur); }   /* real supply from the blockchain: counts every burn, also those made outside the site */
+        showBurned();
       } else lb.state = 'offline';
       renderLb();
     }).catch(function () { lb.state = 'offline'; renderLb(); });
@@ -793,7 +846,21 @@ canvas { display: block; width: 100%; height: auto; aspect-ratio: 9 / 14; touch-
   fit(); initSnow(); renderLives(); updateHUD(); updateBtn(); renderLb(); showBurned(); walletUI();
   window.addEventListener('resize', fit);
   requestAnimationFrame(frame);
-  loadConfig().then(loadBoard);
+  loadConfig().then(loadBoard).then(loadBanner);
+  setInterval(loadBanner, 30000);
+  /* Visitor counter: a random id kept in this browser, no IP and no name. */
+  function visitCount(post) {
+    var id = '';
+    try { id = localStorage.getItem('cbbVisitor') || ''; if (!/^[a-z0-9]{16,40}$/.test(id)) { id = ''; for (var i = 0; i < 24; i++) id += Math.floor(Math.random() * 36).toString(36); localStorage.setItem('cbbVisitor', id); } } catch (e) { id = ''; }
+    var opt = post && id ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: id }) } : {};
+    fetch('/api/visit', opt).then(function (r) { return r.json(); }).then(function (j) {
+      if (j && j.ok) { var c = $('chipVis'); c.textContent = '\ud83d\udc41 ' + Number(j.visitors).toLocaleString('en-US') + ' visitor' + (j.visitors === 1 ? '' : 's') + ' \u00b7 ' + Number(j.online || 0).toLocaleString('en-US') + ' online'; c.hidden = false; }
+    }).catch(function () {});
+  }
+  visitCount(true);
+  setInterval(function () { if (!document.hidden) visitCount(true); }, 30000);   /* heartbeat: shows this visitor as online */
+
+  setInterval(function () { if (!paying) refreshPrice(); }, 30000);   /* the yellow chip, the Burn tab and the quote follow the live price too */
   setInterval(function () { if (state !== 'playing') loadBoard(); }, 30000);
 })();
 </script>

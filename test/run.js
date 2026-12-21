@@ -11,7 +11,7 @@ const SIG = '5'.repeat(88);
 const run = (o = {}) => checkBurn({ rpcUrl: 'x', mint: MINT, priceRaw: 2380000n, maxAgeS: 600, signature: SIG, player: P, ...o });
 (async () => {
   cur = tx(); assert.equal((await run()).ok, true, 'valid burn');
-  cur = tx(); assert.equal((await run({ priceRaw: 2380001n })).ok, false, 'amount too low');
+  cur = tx(); { const r = await run({ priceRaw: 2380001n }); assert.equal(r.ok, true, 'smaller than one game still counts'); assert.equal(r.games, 0, 'but gives no game'); }
   cur = tx(); assert.equal((await run({ mint: 'So22222222222222222222222222222222222222222' })).ok, false, 'wrong token');
   cur = tx(); assert.equal((await run({ player: 'OTHER1111111111111111111111111111111111111' })).ok, false, 'other wallet');
   cur = tx({ meta: { err: {}, innerInstructions: [] } }); assert.equal((await run()).ok, false, 'failed tx');
